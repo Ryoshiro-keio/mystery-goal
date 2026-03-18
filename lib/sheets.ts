@@ -1,7 +1,7 @@
 import { google } from 'googleapis'
 
 const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID!
-const SHEET_NAME = 'Sheet1'
+const SHEET_NAME = 'シート1'
 
 function getAuth() {
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL!
