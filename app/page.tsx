@@ -48,6 +48,7 @@ export default function Home() {
   const [showError, setShowError] = useState(false)
   const [showGoal, setShowGoal] = useState(false)
   const [showRestoreText, setShowRestoreText] = useState(false)
+  const [showResetBtn, setShowResetBtn] = useState(false)
   const [shakeBoxes, setShakeBoxes] = useState(false)
 
   const boxRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -137,6 +138,27 @@ export default function Home() {
     }
   }, [])
 
+  // リセット処理
+  const handleReset = useCallback(() => {
+    cancelAnimationFrame(animIdRef.current)
+    particlesRef.current = []
+    // canvasをクリア
+    const canvas = canvasRef.current
+    if (canvas) {
+      const ctx = canvas.getContext('2d')
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
+    }
+    setShowGoal(false)
+    setShowRestoreText(false)
+    setShowResetBtn(false)
+    setTeam('')
+    setPwChars(Array(PW_LENGTH).fill(''))
+    setShowError(false)
+    setErrorMsg('')
+    // フォーカスを班名入力欄へ
+    setTimeout(() => boxRefs.current[0]?.focus(), 100)
+  }, [])
+
   // パスワードボックス操作
   const handlePwInput = (i: number, val: string) => {
     const clean = val.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase()
@@ -192,6 +214,7 @@ export default function Home() {
       setShowGoal(true)
       startFireworks()
       setTimeout(() => setShowRestoreText(true), 800)
+      setTimeout(() => setShowResetBtn(true), 3500)
     } else {
       setErrorMsg('ACCESS DENIED — コードが正しくありません')
       setShowError(true)
@@ -310,6 +333,7 @@ export default function Home() {
                   padding: '10px 14px',
                   outline: 'none',
                   letterSpacing: '0.1em',
+                  boxSizing: 'border-box',
                 }}
                 onFocus={e => {
                   e.target.style.borderColor = 'var(--primary)'
@@ -499,6 +523,7 @@ export default function Home() {
           }}>
             GOAL
           </div>
+
           {showRestoreText && (
             <div style={{
               fontFamily: "'VT323', monospace",
@@ -517,6 +542,45 @@ export default function Home() {
             }}>
               病院のシステムが完全復帰しました
             </div>
+          )}
+
+          {/* リセットボタン */}
+          {showResetBtn && (
+            <button
+              onClick={handleReset}
+              style={{
+                marginTop: 48,
+                padding: '12px 36px',
+                background: 'transparent',
+                border: '1px solid rgba(0,255,204,0.5)',
+                borderRadius: 2,
+                color: 'rgba(0,255,204,0.7)',
+                fontFamily: "'Share Tech Mono', monospace",
+                fontSize: '0.85rem',
+                letterSpacing: '0.25em',
+                cursor: 'pointer',
+                textTransform: 'uppercase',
+                transition: 'all 0.2s',
+                animation: 'fadeIn 0.6s ease',
+                zIndex: 110,
+              }}
+              onMouseEnter={e => {
+                const btn = e.target as HTMLButtonElement
+                btn.style.background = 'rgba(0,255,204,0.1)'
+                btn.style.borderColor = 'var(--primary)'
+                btn.style.color = 'var(--primary)'
+                btn.style.boxShadow = 'var(--glow)'
+              }}
+              onMouseLeave={e => {
+                const btn = e.target as HTMLButtonElement
+                btn.style.background = 'transparent'
+                btn.style.borderColor = 'rgba(0,255,204,0.5)'
+                btn.style.color = 'rgba(0,255,204,0.7)'
+                btn.style.boxShadow = 'none'
+              }}
+            >
+              ↩ RETURN TO TERMINAL
+            </button>
           )}
         </div>
       )}

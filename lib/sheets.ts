@@ -1,14 +1,18 @@
 import { google } from 'googleapis'
 
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID!
-const SHEET_NAME = process.env.SHEET_NAME || 'Sheet1'
+const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID!
+const SHEET_NAME = 'Sheet1'
 
 function getAuth() {
-  const credentials = JSON.parse(
-    Buffer.from(process.env.GOOGLE_SERVICE_ACCOUNT_BASE64!, 'base64').toString('utf-8')
-  )
+  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL!
+  // Vercelでは\nがそのまま文字列として渡されるため置換が必要
+  const privateKey = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+
   return new google.auth.GoogleAuth({
-    credentials,
+    credentials: {
+      client_email: clientEmail,
+      private_key: privateKey,
+    },
     scopes: ['https://www.googleapis.com/auth/spreadsheets'],
   })
 }
